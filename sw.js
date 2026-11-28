@@ -1,10 +1,10 @@
 // Service Worker - Calculadora Samsung (PWA)
-const CACHE_NAME = 'samsung-calc-v2.0.0';
+const CACHE_NAME = 'samsung-calc-v2.0.1';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './styles.css',
-  './app.js',
+  './styles.css?v=2.0.1',
+  './app.js?v=2.0.1',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -16,7 +16,13 @@ const ASSETS_TO_CACHE = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(ASSETS_TO_CACHE))
+      .then((cache) =>
+        Promise.all(
+          ASSETS_TO_CACHE.map((url) =>
+            cache.add(new Request(url, { cache: 'reload' }))
+          )
+        )
+      )
       .then(() => self.skipWaiting())
   );
 });
