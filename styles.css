@@ -1,0 +1,445 @@
+/* ==========================================================================
+   Calculadora Samsung One UI (Modo Oscuro AMOLED)
+   Optimizado pixel-perfect para Samsung Galaxy S23 Ultra (19.3:9)
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+  --bg-amoled: #000000;
+  --btn-bg-dark: #171717;
+  --btn-bg-active: #2a2a2a;
+  --text-white: #ffffff;
+  --text-muted: #8e8e93;
+  --text-preview: #757575;
+  --samsung-green: #31a864;
+  --samsung-green-active: #288c52;
+  --samsung-coral: #e55353;
+  --divider-color: #1f1f1f;
+  
+  /* Safe area handling */
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  background-color: var(--bg-amoled);
+  color: var(--text-white);
+  font-family: "SamsungOne", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+/* Contenedor Principal (Simula la silueta del S23 Ultra si se abre en escritorio) */
+.calculator-app {
+  width: 100%;
+  max-width: 480px;
+  height: 100%;
+  height: 100dvh;
+  margin: 0 auto;
+  background-color: var(--bg-amoled);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  position: relative;
+  padding-top: var(--sat);
+  padding-bottom: max(16px, var(--sab));
+  padding-left: max(16px, var(--sal));
+  padding-right: max(16px, var(--sar));
+}
+
+/* Zona invisible superior para el reinicio rápido con doble toque */
+.top-reset-zone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 18%;
+  z-index: 50;
+  cursor: pointer;
+  background: transparent;
+}
+
+/* ==========================================================================
+   Zona de Pantalla Superior (~38% de la altura)
+   ========================================================================== */
+.display-container {
+  flex: 1;
+  min-height: 34%;
+  max-height: 42%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+  padding: 10px 12px 14px 12px;
+  overflow: hidden;
+  text-align: right;
+}
+
+/* Línea de expresión / operación activa */
+.expression-line {
+  width: 100%;
+  min-height: 28px;
+  color: var(--text-muted);
+  font-size: 1.45rem;
+  font-weight: 400;
+  line-height: 1.25;
+  margin-bottom: 8px;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+  letter-spacing: 0.5px;
+  transition: opacity 0.15s ease;
+}
+.expression-line::-webkit-scrollbar {
+  display: none;
+}
+
+/* Número principal grande con autoescalado */
+.main-number-line {
+  width: 100%;
+  color: var(--text-white);
+  font-size: 3.75rem;
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+  transition: font-size 0.12s ease-out;
+}
+.main-number-line::-webkit-scrollbar {
+  display: none;
+}
+
+/* Clases de autoescalado dinámico según longitud del número */
+.font-scale-large  { font-size: 3.75rem; }
+.font-scale-medium { font-size: 3.00rem; }
+.font-scale-small  { font-size: 2.30rem; }
+.font-scale-xsmall { font-size: 1.75rem; }
+.font-scale-tiny   { font-size: 1.35rem; }
+
+/* Expresión multilínea: salta solo por los espacios entre operandos */
+.main-number-line.is-expression {
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 1.2;
+}
+
+/* Vista previa del resultado en tiempo real */
+.preview-line {
+  width: 100%;
+  min-height: 24px;
+  color: var(--text-preview);
+  font-size: 1.35rem;
+  font-weight: 400;
+  line-height: 1.2;
+  margin-top: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   Barra de Herramientas Intermedia (Encima del teclado)
+   ========================================================================== */
+.toolbar-divider {
+  width: calc(100% - 16px);
+  height: 1px;
+  background-color: var(--divider-color);
+  margin: 0 auto 10px auto;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 10px 10px 10px;
+}
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.tool-btn {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  transition: background-color 0.15s, transform 0.1s;
+}
+
+.tool-btn:active {
+  background-color: rgba(255, 255, 255, 0.08);
+  transform: scale(0.92);
+}
+
+.backspace-btn {
+  color: var(--samsung-green);
+}
+.backspace-btn:active {
+  background-color: rgba(49, 168, 100, 0.15);
+}
+
+/* ==========================================================================
+   Teclado Numérico (Cuadrícula 4x5 de botones circulares One UI)
+   ========================================================================== */
+.keypad-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-gap: 12px;
+  padding: 0 4px 6px 4px;
+}
+
+.key-btn {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  border-radius: 50%;
+  border: none;
+  outline: none;
+  background-color: var(--btn-bg-dark);
+  color: var(--text-white);
+  font-family: inherit;
+  font-size: 1.85rem;
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.08s ease, background-color 0.12s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.key-btn:active {
+  transform: scale(0.95);
+  background-color: var(--btn-bg-active);
+}
+
+/* Botón C (Rojo Coral Samsung) */
+.key-c {
+  color: var(--samsung-coral);
+  font-weight: 500;
+}
+
+/* Operadores (Verde Esmeralda Samsung) */
+.key-op {
+  color: var(--samsung-green);
+  font-size: 1.85rem;
+}
+
+/* Números y símbolos estándar (Blanco) */
+.key-num {
+  color: var(--text-white);
+  font-size: 1.95rem;
+}
+
+/* Botón Igual (=) Relleno Verde Esmeralda Samsung */
+.key-equals {
+  background-color: var(--samsung-green);
+  color: var(--text-white);
+  font-size: 2.2rem;
+  font-weight: 400;
+}
+
+.key-equals:active {
+  background-color: var(--samsung-green-active);
+  transform: scale(0.95);
+}
+
+/* Efecto Ripple (Onda táctil) */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.18);
+  transform: scale(0);
+  animation: ripple-animation 0.4s linear;
+  pointer-events: none;
+}
+
+.key-equals .ripple {
+  background-color: rgba(255, 255, 255, 0.35);
+}
+
+@keyframes ripple-animation {
+  to {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   Overlay de Bloqueo Táctil Boca Abajo (Estado 2)
+   ========================================================================== */
+.face-down-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  background: transparent;
+  z-index: 999;
+  touch-action: none;
+}
+
+.face-down-overlay.hidden {
+  display: none;
+}
+
+/* ==========================================================================
+   Panel de Pruebas / Modo Mago (Desktop HUD activable con 'D')
+   ========================================================================== */
+.test-hud {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 320px;
+  background-color: rgba(18, 18, 18, 0.95);
+  border: 1px solid #333333;
+  border-radius: 12px;
+  padding: 14px 16px;
+  color: #eeeeee;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+  font-size: 12px;
+  z-index: 10000;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(8px);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.test-hud.hidden {
+  display: none;
+}
+
+.hud-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #2a2a2a;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+}
+
+.hud-title {
+  font-weight: 600;
+  color: var(--samsung-green);
+  font-size: 13px;
+}
+
+.hud-close {
+  background: transparent;
+  border: none;
+  color: #888;
+  font-size: 18px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.hud-close:hover {
+  color: #fff;
+}
+
+.hud-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hud-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.hud-row span:first-child {
+  color: #999;
+}
+
+.highlight-forced {
+  color: #ffd166;
+  font-weight: 700;
+}
+
+.hud-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #2a2a2a;
+}
+
+.hud-btn {
+  background-color: #262626;
+  border: 1px solid #3d3d3d;
+  color: #ffffff;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.hud-btn:hover {
+  background-color: #383838;
+}
+
+.hud-btn:active {
+  background-color: #4a4a4a;
+}
+
+.hud-btn.danger {
+  grid-column: span 2;
+  background-color: #441818;
+  border-color: #6e2020;
+  color: #ff9999;
+}
+.hud-btn.danger:hover {
+  background-color: #5c2020;
+}
+
+/* ==========================================================================
+   Ajustes para pantallas extra altas (S23 Ultra 19.3:9) y pantallas pequeñas
+   ========================================================================== */
+@media (min-height: 800px) {
+  .keypad-grid {
+    grid-gap: 14px;
+    padding-bottom: 16px;
+  }
+}
+
+@media (max-width: 360px) {
+  .keypad-grid {
+    grid-gap: 8px;
+  }
+  .key-btn {
+    font-size: 1.6rem;
+  }
+  .main-number-line {
+    font-size: 3.2rem;
+  }
+}

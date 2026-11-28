@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="115" fill="#31A864"/>
+  <!-- Plus (+) Top-Left -->
+  <line x1="115" y1="168" x2="225" y2="168" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round"/>
+  <line x1="170" y1="113" x2="170" y2="223" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round"/>
+  
+  <!-- Minus (-) Top-Right -->
+  <line x1="287" y1="168" x2="397" y2="168" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round"/>
+  
+  <!-- Multiply (x) Bottom-Left -->
+  <line x1="131" y1="305" x2="209" y2="383" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round"/>
+  <line x1="131" y1="383" x2="209" y2="305" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round"/>
+  
+  <!-- Equals (=) Bottom-Right -->
+  <line x1="287" y1="322" x2="397" y2="322" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round"/>
+  <line x1="287" y1="366" x2="397" y2="366" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round"/>
+</svg>

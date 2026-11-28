@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Calculadora oficial Samsung One UI en modo oscuro AMOLED">
+  
+  <!-- PWA & Android Standalone Settings -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Calculadora">
+  <meta name="application-name" content="Calculadora">
+  
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  
+  <title>Calculadora</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="calculator-app" id="app">
+    <!-- Invisible double-tap reset zone at top -->
+    <div class="top-reset-zone" id="topResetZone" title="Zona invisible de reinicio rápido"></div>
+
+    <!-- Upper Display Area (~38% of height) -->
+    <div class="display-container" id="displayContainer">
+      <div class="expression-line" id="expressionDisplay" aria-live="polite"></div>
+      <div class="main-number-line" id="mainDisplay" aria-live="assertive">0</div>
+      <div class="preview-line" id="previewDisplay"></div>
+    </div>
+
+    <!-- Intermediate Toolbar -->
+    <div class="toolbar-divider"></div>
+    <div class="toolbar" id="toolbar">
+      <div class="toolbar-left">
+        <!-- History Icon -->
+        <button class="tool-btn" id="btnHistory" aria-label="Historial">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 8v4l3 3"/>
+            <path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5"/>
+          </svg>
+        </button>
+        <!-- Unit Converter (Ruler) Icon -->
+        <button class="tool-btn" id="btnConverter" aria-label="Conversor de unidades">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="20" height="12" rx="2"/>
+            <line x1="6" y1="6" x2="6" y2="10"/>
+            <line x1="10" y1="6" x2="10" y2="12"/>
+            <line x1="14" y1="6" x2="14" y2="10"/>
+            <line x1="18" y1="6" x2="18" y2="12"/>
+          </svg>
+        </button>
+        <!-- Scientific Calculator Icon -->
+        <button class="tool-btn" id="btnScientific" aria-label="Calculadora científica">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 14l3 6 4-14h11"/>
+            <path d="M15 13h5"/>
+          </svg>
+        </button>
+      </div>
+      <div class="toolbar-right">
+        <!-- Backspace / Delete Icon in Samsung Green -->
+        <button class="tool-btn backspace-btn" id="btnBackspace" aria-label="Borrar último dígito">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#31A864" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 4H8l-6 8 6 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
+            <line x1="17" y1="9" x2="12" y2="15"/>
+            <line x1="12" y1="9" x2="17" y2="15"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Keypad Grid (4x5 circular buttons) -->
+    <div class="keypad-grid" id="keypad">
+      <!-- Row 1 -->
+      <button class="key-btn key-c" data-key="clear" id="keyClear">C</button>
+      <button class="key-btn key-op" data-key="brackets">( )</button>
+      <button class="key-btn key-op" data-key="percent">%</button>
+      <button class="key-btn key-op" data-key="divide">÷</button>
+
+      <!-- Row 2 -->
+      <button class="key-btn key-num" data-key="7">7</button>
+      <button class="key-btn key-num" data-key="8">8</button>
+      <button class="key-btn key-num" data-key="9">9</button>
+      <button class="key-btn key-op" data-key="multiply">×</button>
+
+      <!-- Row 3 -->
+      <button class="key-btn key-num" data-key="4">4</button>
+      <button class="key-btn key-num" data-key="5">5</button>
+      <button class="key-btn key-num" data-key="6">6</button>
+      <button class="key-btn key-op" data-key="subtract">−</button>
+
+      <!-- Row 4 -->
+      <button class="key-btn key-num" data-key="1">1</button>
+      <button class="key-btn key-num" data-key="2">2</button>
+      <button class="key-btn key-num" data-key="3">3</button>
+      <button class="key-btn key-op" data-key="add">+</button>
+
+      <!-- Row 5 -->
+      <button class="key-btn key-num" data-key="sign">+/-</button>
+      <button class="key-btn key-num" data-key="0">0</button>
+      <button class="key-btn key-num" data-key="comma">,</button>
+      <button class="key-btn key-equals" data-key="equals">=</button>
+    </div>
+  </div>
+
+  <!-- Face-down touch blocking overlay (State 2) -->
+  <div class="face-down-overlay hidden" id="faceDownOverlay"></div>
+
+  <!-- Desktop / Magician Secret Debug Panel (Toggle with 'D' or 3 clicks on History) -->
+  <aside class="test-hud hidden" id="testHud" aria-label="Panel de depuración del forzaje">
+    <div class="hud-header">
+      <span class="hud-title">⚡ Modo Prueba / Mago (Tecla 'D')</span>
+      <button class="hud-close" id="hudCloseBtn">&times;</button>
+    </div>
+    <div class="hud-body">
+      <div class="hud-row">
+        <span>Estado actual:</span>
+        <strong id="hudState">ESTADO 1: Real</strong>
+      </div>
+      <div class="hud-row">
+        <span>Subtotal memorizado:</span>
+        <span id="hudSubtotal">0</span>
+      </div>
+      <div class="hud-row">
+        <span>Hora Objetivo (+1m):</span>
+        <span id="hudTargetTime">--:--:--</span>
+      </div>
+      <div class="hud-row">
+        <span>Nº Objetivo (DDMMHHMM):</span>
+        <span id="hudTargetNum">--------</span>
+      </div>
+      <div class="hud-row">
+        <span>Nº Forzado (Obj - Sub):</span>
+        <span id="hudForcedNum" class="highlight-forced">--------</span>
+      </div>
+      <div class="hud-row">
+        <span>Sensor Beta (Giro):</span>
+        <span id="hudSensorBeta">0.0°</span>
+      </div>
+      <div class="hud-row">
+        <span>Toques a ciegas:</span>
+        <span id="hudBlindTaps">0</span>
+      </div>
+
+      <div class="hud-buttons">
+        <button class="hud-btn" id="btnSimFaceDown">⬇ Simular Boca Abajo</button>
+        <button class="hud-btn" id="btnSimBlindTap">👆 Toque a Ciegas (Vibrar)</button>
+        <button class="hud-btn" id="btnSimFaceUp">⬆ Simular Boca Arriba</button>
+        <button class="hud-btn" id="btnSimLongPressC">⏱ Simular Long-press C</button>
+        <button class="hud-btn danger" id="btnSimReset">🔄 Reiniciar Truco</button>
+      </div>
+    </div>
+  </aside>
+
+  <script src="app.js"></script>
+</body>
+</html>
