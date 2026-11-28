@@ -3,115 +3,114 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#000000">
-  <meta name="description" content="Calculadora oficial Samsung One UI en modo oscuro AMOLED">
-  
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#EFF0F4">
+  <meta name="description" content="Calculadora Samsung One UI">
+
   <!-- PWA & Android Standalone Settings -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Calculadora">
   <meta name="application-name" content="Calculadora">
-  
+
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  
+
   <title>Calculadora</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="calculator-app" id="app">
-    <!-- Invisible double-tap reset zone at top -->
+    <!-- Zona invisible superior para reinicio rápido (doble toque) -->
     <div class="top-reset-zone" id="topResetZone" title="Zona invisible de reinicio rápido"></div>
 
-    <!-- Upper Display Area (~38% of height) -->
+    <!-- Barra Superior de Iconos (One UI) -->
+    <header class="top-toolbar" id="toolbar">
+      <div class="toolbar-left">
+        <!-- Icono Historial -->
+        <button class="tool-btn" id="btnHistory" aria-label="Historial">
+          <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 7.5v4.5l3 2.2"/>
+            <path d="M4.2 9.5A8.2 8.2 0 1 0 12 3.8c-2.6 0-5 1.2-6.5 3.1"/>
+            <polyline points="5.2 3.8 5.2 7.2 8.6 7.2"/>
+          </svg>
+        </button>
+      </div>
+      <div class="toolbar-right">
+        <!-- Icono Regla diagonal (Conversor de unidades) -->
+        <button class="tool-btn" id="btnConverter" aria-label="Conversor de unidades">
+          <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <g transform="rotate(-45 12 12)">
+              <rect x="2.5" y="7.5" width="19" height="9" rx="2"/>
+              <line x1="7" y1="7.5" x2="7" y2="11"/>
+              <line x1="12" y1="7.5" x2="12" y2="11.5"/>
+              <line x1="17" y1="7.5" x2="17" y2="11"/>
+            </g>
+          </svg>
+        </button>
+        <!-- Icono Raíz en recuadro (Calculadora científica) -->
+        <button class="tool-btn" id="btnScientific" aria-label="Calculadora científica">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3.2"/>
+            <path d="M7.5 13.5l2.2 3.2 3.1-8.2h4.2"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Zona de Pantalla (expresión, número principal y vista previa) -->
     <div class="display-container" id="displayContainer">
       <div class="expression-line" id="expressionDisplay" aria-live="polite"></div>
       <div class="main-number-line" id="mainDisplay" aria-live="assertive">0</div>
       <div class="preview-line" id="previewDisplay"></div>
     </div>
 
-    <!-- Intermediate Toolbar -->
-    <div class="toolbar-divider"></div>
-    <div class="toolbar" id="toolbar">
-      <div class="toolbar-left">
-        <!-- History Icon -->
-        <button class="tool-btn" id="btnHistory" aria-label="Historial">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 8v4l3 3"/>
-            <path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5"/>
-          </svg>
-        </button>
-        <!-- Unit Converter (Ruler) Icon -->
-        <button class="tool-btn" id="btnConverter" aria-label="Conversor de unidades">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="6" width="20" height="12" rx="2"/>
-            <line x1="6" y1="6" x2="6" y2="10"/>
-            <line x1="10" y1="6" x2="10" y2="12"/>
-            <line x1="14" y1="6" x2="14" y2="10"/>
-            <line x1="18" y1="6" x2="18" y2="12"/>
-          </svg>
-        </button>
-        <!-- Scientific Calculator Icon -->
-        <button class="tool-btn" id="btnScientific" aria-label="Calculadora científica">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 14l3 6 4-14h11"/>
-            <path d="M15 13h5"/>
-          </svg>
-        </button>
-      </div>
-      <div class="toolbar-right">
-        <!-- Backspace / Delete Icon in Samsung Green -->
-        <button class="tool-btn backspace-btn" id="btnBackspace" aria-label="Borrar último dígito">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#31A864" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 4H8l-6 8 6 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
-            <line x1="17" y1="9" x2="12" y2="15"/>
-            <line x1="12" y1="9" x2="17" y2="15"/>
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <!-- Keypad Grid (4x5 circular buttons) -->
+    <!-- Teclado Numérico (Cuadrícula 4x5 exacta de la captura) -->
     <div class="keypad-grid" id="keypad">
-      <!-- Row 1 -->
+      <!-- Fila 1: C, ⌫, %, ÷ -->
       <button class="key-btn key-c" data-key="clear" id="keyClear">C</button>
-      <button class="key-btn key-op" data-key="brackets">( )</button>
-      <button class="key-btn key-op" data-key="percent">%</button>
-      <button class="key-btn key-op" data-key="divide">÷</button>
+      <button class="key-btn key-backspace" data-key="backspace" id="btnBackspace" aria-label="Borrar último dígito">
+        <svg viewBox="0 0 28 22" width="28" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9.6 3.2h13.2a2.2 2.2 0 0 1 2.2 2.2v11.2a2.2 2.2 0 0 1-2.2 2.2H9.6a2 2 0 0 1-1.5-.7L3.1 11.7a1.1 1.1 0 0 1 0-1.4l5-6.4a2 2 0 0 1 1.5-.7z"/>
+          <line x1="13.5" y1="8.2" x2="19.1" y2="13.8"/>
+          <line x1="19.1" y1="8.2" x2="13.5" y2="13.8"/>
+        </svg>
+      </button>
+      <button class="key-btn key-func" data-key="percent">%</button>
+      <button class="key-btn key-op" data-key="divide" aria-label="Dividir">÷</button>
 
-      <!-- Row 2 -->
+      <!-- Fila 2: 7, 8, 9, × -->
       <button class="key-btn key-num" data-key="7">7</button>
       <button class="key-btn key-num" data-key="8">8</button>
       <button class="key-btn key-num" data-key="9">9</button>
-      <button class="key-btn key-op" data-key="multiply">×</button>
+      <button class="key-btn key-op" data-key="multiply" aria-label="Multiplicar">×</button>
 
-      <!-- Row 3 -->
+      <!-- Fila 3: 4, 5, 6, − -->
       <button class="key-btn key-num" data-key="4">4</button>
       <button class="key-btn key-num" data-key="5">5</button>
       <button class="key-btn key-num" data-key="6">6</button>
-      <button class="key-btn key-op" data-key="subtract">−</button>
+      <button class="key-btn key-op" data-key="subtract" aria-label="Restar">−</button>
 
-      <!-- Row 4 -->
+      <!-- Fila 4: 1, 2, 3, + -->
       <button class="key-btn key-num" data-key="1">1</button>
       <button class="key-btn key-num" data-key="2">2</button>
       <button class="key-btn key-num" data-key="3">3</button>
-      <button class="key-btn key-op" data-key="add">+</button>
+      <button class="key-btn key-op" data-key="add" aria-label="Sumar">+</button>
 
-      <!-- Row 5 -->
-      <button class="key-btn key-num" data-key="sign">+/-</button>
+      <!-- Fila 5: ( ), 0, ,, = -->
+      <button class="key-btn key-func key-brackets" data-key="brackets" aria-label="Paréntesis">( )</button>
       <button class="key-btn key-num" data-key="0">0</button>
       <button class="key-btn key-num" data-key="comma">,</button>
-      <button class="key-btn key-equals" data-key="equals">=</button>
+      <button class="key-btn key-equals" data-key="equals" aria-label="Igual">=</button>
     </div>
   </div>
 
-  <!-- Face-down touch blocking overlay (State 2) -->
+  <!-- Overlay de bloqueo táctil boca abajo (Estado 2) -->
   <div class="face-down-overlay hidden" id="faceDownOverlay"></div>
 
-  <!-- Desktop / Magician Secret Debug Panel (Toggle with 'D' or 3 clicks on History) -->
+  <!-- Panel Secreto de Depuración (Tecla 'D' o 3 toques rápidos en Historial) -->
   <aside class="test-hud hidden" id="testHud" aria-label="Panel de depuración del forzaje">
     <div class="hud-header">
       <span class="hud-title">⚡ Modo Prueba / Mago (Tecla 'D')</span>

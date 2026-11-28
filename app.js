@@ -599,16 +599,15 @@
 
     const key = button.getAttribute('data-key');
     if (key === 'clear') return; // C se gestiona en pointerup (ver Plan B)
-    handleKeyPress(key);
-  });
-
-  btnBackspace.addEventListener('pointerdown', (e) => {
-    requestScreenWakeLock();
-    triggerHaptic(8);
-    if (currentState === STATE.FORCED_READY && isAddPendingInState3) {
-      currentState = STATE.NORMAL; // Corregir a mano el sumando devuelve al modo normal
+    if (key === 'backspace') {
+      if (currentState === STATE.FORCED_READY && isAddPendingInState3) {
+        currentState = STATE.NORMAL; // Corregir a mano el sumando devuelve al modo normal
+        isAddPendingInState3 = false;
+      }
+      handleBackspace();
+      return;
     }
-    handleBackspace();
+    handleKeyPress(key);
   });
 
   // 3 toques rápidos en el icono de Historial abren el HUD en móvil
